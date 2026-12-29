@@ -25,7 +25,7 @@ label{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}
 <button class="on" data-i="0">Etapa 1 · Ala norte</button>
 <button class="on" data-i="1">Etapa 2 · Zona central + altillo</button>
 <button class="on" data-i="2">Etapa 3 · Ala sur</button></div>
-<div class="r"><label><input type="checkbox" id="rf" checked> Techos</label><label><input type="checkbox" id="lb"> Etiquetas</label></div>
+<div class="r"><label><input type="checkbox" id="rf" checked> Techos</label><label><input type="checkbox" id="lb"> Etiquetas</label><label><input type="checkbox" id="pv" checked> Paneles solares</label><label><input type="checkbox" id="car" checked> Autos</label></div>
 <div class="r"><button data-v="f">Frontal</button><button data-v="a">Aérea</button><button data-v="t">Planta</button></div>
 <div class="g"><button id="fp">🚶 Recorrido en primera persona</button></div><div id="fpw" style="display:none"><div class="r"><button data-s="i">Entrar</button><button data-s="u">2° piso</button><button data-s="o">Exterior</button></div><p class="s">WASD o flechas para caminar · Shift corre · arrastra para mirar (arriba/abajo incluido)</p></div><div id="st"></div></div><div id="dp" style="display:none"><span></span><button data-h="u">▲</button><span></span><button data-h="l">◀</button><button data-h="d">▼</button><button data-h="r">▶</button></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
@@ -100,29 +100,129 @@ const S=[0,1,2].map(()=>{const g=new THREE.Group();sc.add(g);return g});
  roof(g,-6.95,0,8.6,6.1,H,1.8,true,.4,0);
  F(g,2.1,.5,2.2,-8.2,1.2,0xe8e4dc);F(g,2.4,2.2,.6,-8.7,-3.8,0x8a6a45);F(g,1.1,2,1.1,-4.8,-3.6,0xdfe6ea);F(g,.6,.8,.5,-6.2,-3.9,0xffffff);
  lab(g,'Dormitorio principal',-7.5,2.5,1.6);lab(g,'Vestidor',-8.6,2.5,-2.8);lab(g,'Baño suite',-5.5,2.1,-2.8)}
+function ptex(){const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d');
+ x.fillStyle='#050a18';x.fillRect(0,0,512,256);const cw=512/12,ch=256/6;
+ for(let i=0;i<12;i++)for(let j=0;j<6;j++){const gr=x.createLinearGradient(0,j*ch,0,(j+1)*ch);gr.addColorStop(0,'#13224a');gr.addColorStop(1,'#0b1636');
+  x.fillStyle=gr;x.fillRect(i*cw+1.5,j*ch+1.5,cw-3,ch-3);
+  x.strokeStyle='rgba(150,165,200,.28)';x.lineWidth=.6;for(let k=1;k<=9;k++){x.beginPath();x.moveTo(i*cw+1.5,j*ch+ch*k/10);x.lineTo((i+1)*cw-1.5,j*ch+ch*k/10);x.stroke()}}
+ const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t}
 // ESTACIONAMIENTO TECHADO (cara norte, alineado al este) – pertenece a la Etapa 1
-// Ejes: norte = -X, este = -Z. Techo de 10 m (N-S) x 4,6 m (E-O), desde el centro de la cara norte (z=0) hasta 30 cm pasado el borde este (z=-4,6)
-// Piso de gravilla (sin radier); pilares sobre dados de hormigón con placa base y pernos de anclaje
-function gtex(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#8f8b84';x.fillRect(0,0,256,256);
- const cs=['#a9a59d','#77736c','#b8b3a8','#8a857c','#6a665f','#c4bfb3'];
- for(let i=0;i<1500;i++){x.fillStyle=cs[i%6];const r=2+Math.random()*3;x.beginPath();x.ellipse(Math.random()*256,Math.random()*256,r,r*.75,Math.random()*3,0,7);x.fill()}
- const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(10,5);return t}
-{const g=S[0],x0=-10.5,x1=-20.5,zE=-4.6,zW=0,cx=(x0+x1)/2,cz=(zE+zW)/2,W=zW-zE,
- sl=.075,yc=2.875,th=Math.atan(sl),Lr=(x0-x1)/Math.cos(th),yAt=x=>yc+(x-cx)*sl, // sube hacia el sur (+X), baja hacia el norte (-X)
- grav=new THREE.MeshStandardMaterial({map:gtex(),roughness:1}),conc=M(0xb5b3ad);
- box(g,10.4,.16,W,(-10.1+x1)/2,-.12,cz,grav); // piso de gravilla
+// Ejes: norte = -X, este = -Z. Base (ejes de pilares) 7,5 m N-S x 4,3 m E-O; cubierta con voladizos: 8,1 x 4,6 m (hasta 30 cm pasado el borde este de la casa)
+// Piso: maicillo natural. Estructura: poyos H° 30x30x40 > placa base > pilares 100x100x2 > vigas C 150x50x3 > tubulares 60x40x2 c/1,0 m > costaneras Omega 0,85 mm > zinc acanalado 0,35 mm
+function mtex(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#b48a58';x.fillRect(0,0,256,256);
+ const cs=['#a07848','#c9a574','#8e6a40','#d3b588','#9a7244','#bd9560'];
+ for(let i=0;i<3500;i++){x.fillStyle=cs[i%6];x.beginPath();x.arc(Math.random()*256,Math.random()*256,.6+Math.random()*1.8,0,7);x.fill()}
+ for(let i=0;i<90;i++){x.fillStyle=['#7c5c38','#d9c19a','#6e5233'][i%3];x.beginPath();x.ellipse(Math.random()*256,Math.random()*256,2+Math.random()*3,1.5+Math.random()*2,Math.random()*3,0,7);x.fill()}
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(5,3);return t}
+{const g=S[0],x0=-10.5,x1=-18.6,zE=-4.6,zW=0,cx=(x0+x1)/2,cz=(zE+zW)/2,W=zW-zE,
+ sl=.075,th=Math.atan(sl),ct=Math.cos(th),Lh=x0-x1,Ls=Lh/ct,
+ yAt=x=>3.25+(x-x0)*sl, // plano base de la cubierta: sube hacia el sur (+X), baja hacia el norte (-X)
+ conc=M(0xb5b3ad),galv=new THREE.MeshStandardMaterial({color:0xaab0b6,roughness:.5,metalness:.6}),
+ sheetM=roofM.clone();sheetM.side=THREE.DoubleSide;
+ // piso de maicillo natural (sin radier ni gravilla)
+ {const m=new THREE.Mesh(new THREE.PlaneGeometry(8.8,5.3),new THREE.MeshStandardMaterial({map:mtex(),roughness:1}));
+  m.rotation.x=-Math.PI/2;m.position.set(-14.5,-.19,-2.3);m.receiveShadow=true;g.add(m)}
  const R=new THREE.Group();g.add(R);roofs.push(R);
- const sb=box(R,Lr,.14,W,cx,yc,cz,roofM);sb.rotation.z=th;   // cubierta negra
- for(const z of[zE+.15,zW-.15]){const b=box(R,Lr,.16,.12,cx,yc-.15,z,dk);b.rotation.z=th}  // vigas longitudinales
- const px=[-10.8,-13.93,-17.07,-20.2];
- for(const x of px)for(const z of[zE+.15,zW-.15]){ // 8 pilares negros
-  const h=yAt(x)-.23,b0=.17;
-  box(g,.4,.35,.4,x,-.025,z,conc);                    // dado de hormigón (sobre zapata enterrada), sobresale de la gravilla
-  box(g,.28,.02,.28,x,.16,z,dk);                      // placa base de acero
-  for(const a of[-1,1])for(const c of[-1,1])box(g,.035,.07,.035,x+a*.1,.2,z+c*.1,dk); // pernos de anclaje
-  box(g,.15,h-b0,.15,x,(h+b0)/2,z,dk);                // pilar
-  cols.push({x0:x-.2,x1:x+.2,z0:z-.2,z1:z+.2,ya:0,yb:h})}
- lab(g,'Estacionamiento (2 autos)',cx,4.1,cz)}
+ // pilares: 4 filas a 2,5 m (N-S) x 2 (E-O, 4,3 m entre ejes)
+ const rows=[-10.8,-13.3,-15.8,-18.3],pz=[zE+.15,zW-.15],yBb=x=>yAt(x)-.248/ct; // yBb = cara inferior de la viga C
+ for(const xr of rows)for(const z of pz){
+  box(g,.3,.4,.3,xr,-.14,z,conc);                       // poyo H° 0,30 x 0,30 x 0,40 (15 cm enterrado)
+  box(g,.2,.012,.2,xr,.066,z,galv);                     // placa base
+  for(const a of[-1,1])for(const c of[-1,1])box(g,.02,.07,.02,xr+a*.075,.095,z+c*.075,galv); // pernos de anclaje
+  const h=yBb(xr)-.072;box(g,.1,h,.1,xr,.072+h/2,z,dk); // pilar cuadrado 100x100x2
+  cols.push({x0:xr-.15,x1:xr+.15,z0:z-.15,z1:z+.15,ya:0,yb:yBb(xr)})}
+ // vigas C 150x50x3 (con labios de 15 mm), transversales, una sobre cada fila de pilares
+ for(const xr of rows){const top=yAt(xr)-.098/ct,yc=top-.075,t=.003;
+  box(R,t,.15,W,xr+.0235,yc,cz,dk);                                  // alma
+  box(R,.05,t,W,xr,yc+.0735,cz,dk);box(R,.05,t,W,xr,yc-.0735,cz,dk); // alas
+  box(R,t,.015,W,xr-.0235,yc+.066,cz,dk);box(R,t,.015,W,xr-.0235,yc-.066,cz,dk)} // labios
+ // marco inclinado de la cubierta (origen en el borde sur; local x = -distancia hacia el norte)
+ const RF=new THREE.Group();R.add(RF);RF.position.set(x0,yAt(x0),0);RF.rotation.z=th;
+ for(const z of[-4.5,-3.5,-2.5,-1.5,-.5])box(RF,Ls-.1,.06,.04,-Ls/2,-.068,z,dk); // tubulares 60x40x2 cada 1,0 m
+ // zinc acanalado 0,35 mm: 3,66 m de largo, 0,851 m útil; traslapo longitudinal 0,2 m
+ const cr=[];{let sN=Ls;while(true){const sS=Math.max(0,sN-3.66);cr.push({sS,sN});if(sS===0)break;sN=sS+.2}}
+ // costaneras Omega 0,85 mm (galvanizadas): en cada traslapo, bordes y como máx. ~0,95 m entre ellas
+ const an=[.1,...cr.slice(0,-1).map(c=>c.sS+.1),Ls-.1].sort((a,b)=>a-b),os=[];
+ for(let i=0;i<an.length-1;i++){const n=Math.ceil((an[i+1]-an[i])/.95);for(let k=0;k<n;k++)os.push(an[i]+(an[i+1]-an[i])*k/n)}os.push(Ls-.1);
+ const OL=4.5;
+ for(const s of os){const x=-s;
+  box(RF,.04,.0015,OL,x,-.00075,cz,galv);                                   // cara superior
+  for(const a of[-1,1]){box(RF,.0015,.038,OL,x+a*.02,-.019,cz,galv);        // paredes
+   box(RF,.02,.0015,OL,x+a*.03,-.03725,cz,galv)}}                           // alas de apoyo
+ const P=.851/11,A=.0085;
+ function sheet(xa,xb,za,zb,yo){const L=xb-xa,w=zb-za,nz=Math.max(8,Math.ceil(w/P*8)),geo=new THREE.PlaneGeometry(L,w,1,nz);geo.rotateX(-Math.PI/2);
+  const p=geo.attributes.position;for(let i=0;i<p.count;i++){const z=p.getZ(i)+(za+zb)/2;p.setX(i,p.getX(i)+(xa+xb)/2);p.setZ(i,z);p.setY(i,yo+.001+A*(1-Math.cos(2*Math.PI*(z-zE)/P)))}
+  geo.computeVertexNormals();const m=new THREE.Mesh(geo,sheetM);m.castShadow=m.receiveShadow=true;RF.add(m)}
+ cr.forEach((c,j)=>{for(let k=0;k<6;k++)sheet(-c.sN,-c.sS,zE+k*.851,Math.min(zE+(k+1)*.851,zW),j*.016)}); // 6 columnas: 5 planchas + 1 corte
+// Paneles solares: 6 x 600 W bifacial N-type (≈2,278 x 1,134 m), 2 columnas x 3 filas, alineados al este, inclinados 30° al norte (óptimo anual aprox. para Limache, 33° S)
+ const pvG=new THREE.Group();R.add(pvG);window.pvg=pvG;
+ {const PL=2.278,PW=1.134,PT=.035,bt=30*Math.PI/180,cb=Math.cos(bt),sbt=Math.sin(bt),ah=PL*cb,pit=2.86,cn=.4,zE0=-4.5,gap=.02,
+  yTop=x=>yAt(x)+.03,
+  fr=new THREE.MeshStandardMaterial({color:0xaeb4ba,roughness:.4,metalness:.7}),
+  ce=new THREE.MeshStandardMaterial({map:ptex(),roughness:.25,metalness:.5}),
+  rk=new THREE.MeshStandardMaterial({color:0xb8bec4,roughness:.5,metalness:.6}),
+  zc=[zE0+PW/2,zE0+PW*1.5+gap],zR=(zE0+zE0+2*PW+gap)/2,lenR=2*PW+gap;
+  for(let i=0;i<3;i++){
+   const xs=x0-.2-i*pit,xn=xs-ah,yn=yTop(xn)+cn+PT/2*cb;       // borde sur (alto) y borde norte (bajo) de la fila
+   for(const z of zc){const Pn=new THREE.Group();pvG.add(Pn);Pn.position.set(xn+PL/2*cb,yn+PL/2*sbt,z);Pn.rotation.z=bt; // sube hacia el sur
+    box(Pn,PL,PT,PW,0,0,0,fr);box(Pn,PL-.07,.006,PW-.07,0,PT/2+.001,0,ce)}
+   for(const u of[.57,1.71]){const rx=xn+u*cb+sbt*(PT/2+.03),ry=yn+u*sbt-cb*(PT/2+.03); // riel bajo el panel
+    const rl=box(pvG,.05,.06,lenR,rx,ry,zR,rk);rl.rotation.z=bt;
+    const yb=yTop(rx);for(const z of[zE0+.1,zR,zE0+lenR-.1])box(pvG,.06,ry-yb,.06,rx,(ry+yb)/2,z,rk)}} // patas sobre la cubierta
+ }
+
+ // ===== AUTOS (orientación este-oeste, frente hacia el oeste) =====
+ function ext(pts,w,m,bev){const s=new THREE.Shape();pts.forEach((p,i)=>i?s.lineTo(p[0],p[1]):s.moveTo(p[0],p[1]));
+  const d=w-2*bev,geo=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:bev>0,bevelThickness:bev,bevelSize:bev,bevelSegments:3,curveSegments:1});
+  geo.translate(0,0,-d/2);const k=new THREE.Mesh(geo,m);k.castShadow=k.receiveShadow=true;return k}
+ function cyl(G,r,len,x,y,z,m,ax){const k=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,24),m);if(ax==='x')k.rotation.z=Math.PI/2;else k.rotation.x=Math.PI/2;k.position.set(x,y,z);k.castShadow=true;G.add(k);return k}
+ function wheel(G,x,z,r,tw,rr,rim,dsk){const W=new THREE.Group();W.position.set(x,r,z);G.add(W);const sg=Math.sign(z);
+  cyl(W,r,tw,0,0,0,M(0x16181b));cyl(W,rr,tw+.01,0,0,0,rim);cyl(W,rr*.86,.01,0,0,sg*(tw/2+.004),dsk);
+  for(let k=0;k<5;k++){const s=box(W,2*rr*.9,.03,.012,0,0,sg*(tw/2+.009),rim);s.rotation.z=k*Math.PI/5}
+  cyl(W,.045,.02,0,0,sg*(tw/2+.014),rim)}
+ function jimny(G){ // Suzuki Jimny 5 puertas: 3,985 x 1,645 x 1,72 m, beige con techo negro
+  const be=new THREE.MeshStandardMaterial({color:0xd9cdb0,roughness:.45,metalness:.3}),bk=new THREE.MeshStandardMaterial({color:0x15171a,roughness:.55,metalness:.3}),
+   pl=M(0x2c2f33),cg=new THREE.MeshStandardMaterial({color:0x1f272d,roughness:.1,metalness:.7}),rimM=new THREE.MeshStandardMaterial({color:0x8a9096,roughness:.4,metalness:.7}),
+   dsk=M(0x1d2024),red=new THREE.MeshStandardMaterial({color:0xa31c1c,roughness:.3,emissive:0x330404}),
+   lamp=new THREE.MeshStandardMaterial({color:0xf2f2e8,roughness:.2,emissive:0x555544}),amb=new THREE.MeshStandardMaterial({color:0xe08a1e,roughness:.3,emissive:0x442200}),
+   axF=1.3525,axR=-1.2375,Wd=1.645;
+  box(G,3.9,.7,1.3,0,.65,0,bk);                                       // subestructura oscura (se ve en los pasos de rueda)
+  box(G,.1775,.48,Wd,1.861,.54,0,be);box(G,1.75,.48,Wd,.0575,.54,0,be);box(G,.2925,.48,Wd,-1.80375,.54,0,be); // faldones entre pasos de rueda
+  box(G,3.9,.22,Wd,0,.89,0,be);                                       // franja superior (guardabarros y capó)
+  box(G,1.75,.1,1.67,.0575,.36,0,pl);                                 // estribos
+  const cb=ext([[-1.95,1.0],[.86,1.0],[.69,1.65],[-1.95,1.65]],1.56,be,0);G.add(cb);   // cabina
+  box(G,2.69,.07,1.6,-.625,1.685,0,bk);                               // techo negro
+  const ws=box(G,.012,.6,1.38,.783,1.327,0,cg);ws.rotation.z=.2527;   // parabrisas
+  for(const s of[-1,1]){box(G,.67,.46,.012,.285,1.35,s*.786,cg);box(G,.85,.46,.012,-.525,1.35,s*.786,cg);box(G,.76,.46,.012,-1.4,1.35,s*.786,cg);
+   box(G,.09,.12,.16,.66,1.12,s*.88,bk);box(G,.14,.03,.03,-.1,.93,s*.83,bk);box(G,.14,.03,.03,-1.0,.93,s*.83,bk); // espejo y manillas
+   cyl(G,.105,.04,1.965,.86,s*.6,rimM,'x');cyl(G,.08,.045,1.9675,.86,s*.6,lamp,'x');                              // focos redondos
+   box(G,.03,.07,.12,1.975,.7,s*.72,amb);box(G,.03,.3,.12,-1.965,.93,s*.7,red)}                                   // intermitentes y luces traseras
+  box(G,.012,.46,1.15,-1.955,1.35,0,cg);                              // luneta
+  box(G,.02,.28,.74,1.96,.86,0,bk);for(const z of[-.222,-.074,.074,.222])box(G,.026,.26,.025,1.962,.86,z,be); // parrilla
+  box(G,.2,.34,1.6,1.89,.45,0,pl);box(G,.2,.3,1.6,-1.89,.43,0,pl);box(G,.008,.14,.34,-1.957,.86,0,M(0xf0f0f0)); // parachoques y patente
+  for(const s of[-1,1]){wheel(G,axF,s*.7,.345,.195,.19,rimM,dsk);wheel(G,axR,s*.7,.345,.195,.19,rimM,dsk)}}
+ function tesla(G){ // Tesla Model 3 Performance: 4,72 x 1,85 x 1,44 m, blanco, llantas 20"
+  const wh=new THREE.MeshStandardMaterial({color:0xf2f3f2,roughness:.28,metalness:.25}),gk=new THREE.MeshStandardMaterial({color:0x0e1217,roughness:.08,metalness:.85}),
+   bk=new THREE.MeshStandardMaterial({color:0x14171a,roughness:.5,metalness:.3}),rimM=new THREE.MeshStandardMaterial({color:0x3a3f45,roughness:.35,metalness:.8}),dsk=M(0x1b1e22),
+   red=new THREE.MeshStandardMaterial({color:0xb01218,roughness:.3,emissive:0x44060a}),lamp=new THREE.MeshStandardMaterial({color:0xdfe9ff,roughness:.2,emissive:0x8899bb}),
+   axF=1.45,axR=-1.425,rw=.336,nr=.4,t0=Math.PI+Math.atan(.146/.372),t1=-Math.atan(.146/.372);
+  const arc=ax=>{const a=[];for(let i=0;i<=16;i++){const t=t0+(t1-t0)*i/16;a.push([ax+nr*Math.cos(t),rw+nr*Math.sin(t)])}return a};
+  const low=[[-2.27,.36],[-2.0,.19],...arc(axR),...arc(axF),[2.05,.19],[2.26,.34],[2.3,.55],[2.27,.66],[1.85,.83],[1.15,.95],[-1.9,.93],[-2.24,.95],[-2.28,.9],[-2.29,.55]];
+  G.add(ext(low,1.85,wh,.03));                                        // carrocería inferior (con pasos de rueda)
+  G.add(ext([[-1.9,.93],[-1.55,1.08],[-1.05,1.28],[-.55,1.38],[-.05,1.41],[.45,1.35],[.95,1.14],[1.18,.98],[1.18,.93]],1.56,gk,.03)); // cabina y techo de vidrio
+  for(const ax of[axF,axR])box(G,.72,.46,1.3,ax,.5,0,bk);             // interior de pasos de rueda
+  box(G,2.075,.12,1.86,.0125,.24,0,bk);                               // zócalos negros
+  box(G,.05,.16,1.25,2.31,.28,0,bk);box(G,.14,.14,1.3,-2.3,.27,0,bk);box(G,.14,.03,1.3,-2.27,1.02,0,bk); // fascia inferior, difusor y alerón
+  for(const s of[-1,1]){const h=new THREE.Group();h.position.set(2.15,.78,s*.68);h.rotation.y=-s*.5;G.add(h);box(h,.05,.05,.42,0,0,0,bk);box(h,.052,.018,.36,0,0,0,lamp);   // faros
+   const t=new THREE.Group();t.position.set(-2.29,.93,s*.6);t.rotation.y=s*.3;G.add(t);box(t,.04,.1,.42,0,0,0,red);   // luces traseras
+   box(G,.13,.07,.14,.95,1.03,s*1.0,wh)}                               // espejos
+  for(const s of[-1,1]){wheel(G,axF,s*.79,rw,.235,.245,rimM,dsk);wheel(G,axR,s*.79,rw,.235,.245,rimM,dsk)}}
+ const carG=new THREE.Group();g.add(carG);window.carg=carG;
+ const J=new THREE.Group();J.position.set(-12.05,-.19,cz);J.rotation.y=-Math.PI/2;carG.add(J);jimny(J);   // espacio 1 (junto al Ala norte)
+ const T=new THREE.Group();T.position.set(-14.55,-.19,cz);T.rotation.y=-Math.PI/2;carG.add(T);tesla(T);  // espacio 2
+ cols.push({x0:-12.9,x1:-11.2,z0:cz-2,z1:cz+2,ya:0,yb:1.55},{x0:-15.5,x1:-13.6,z0:cz-2.36,z1:cz+2.36,ya:0,yb:1.25});
+ lab(g,'Estacionamiento (2 autos)',cx,5.6,cz)}
+
 // ETAPA 2
 {const g=S[1],H=5.4,ds=[{p:6,w:1,y:0,h:2.2}];box(g,7.2,.2,8.8,-.2,-.1,0,fl);
  wall(g,-3.6,4.2,3.2,4.2,H,[{p:1.2,w:2.4,y:0,h:5.2,m:2.8,g:1},{p:2.6,w:.4,y:0,h:5.2,m:2.8,g:1},{p:3.4,w:1.2,y:0,h:5.2,d:1},{p:4.4,w:.8,y:0,h:5.2,m:2.8,g:1},{p:5.8,w:2,y:0,h:5.2,m:2.8,g:1}],wood);
@@ -201,9 +301,11 @@ for(let i=0;i<22;i++){const x=Math.sin(i*12.9)*38,z=-14-Math.abs(Math.cos(i*7.1)
 // UI
 const ar=[52,103,54],st=document.getElementById('st'),vis=[1,1,1];
 function upd(){S.forEach((g,i)=>g.visible=!!vis[i]);const t=ar.reduce((a,b,i)=>a+vis[i]*b,0);
- st.innerHTML='Superficie construida: <b>'+t+' m²</b>'+(vis[1]?' · terraza 16 m²':'')+(vis[0]?' · estacionamiento techado 46 m²':'')+'<br>Etapa 1: '+ar[0]+' m² · Etapa 2: '+ar[1]+' m² (incl. 2° piso 43 m²) · Etapa 3: '+ar[2]+' m²'}
+ st.innerHTML='Superficie construida: <b>'+t+' m²</b>'+(vis[1]?' · terraza 16 m²':'')+(vis[0]?' · estacionamiento 7,5 × 4,3 m con 6 paneles solares (3,6 kWp)':'')+'<br>Etapa 1: '+ar[0]+' m² · Etapa 2: '+ar[1]+' m² (incl. 2° piso 43 m²) · Etapa 3: '+ar[2]+' m²'}
 document.querySelectorAll('#sb button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;vis[i]^=1;b.classList.toggle('on',!!vis[i]);upd()});
 document.getElementById('rf').onchange=e=>roofs.forEach(r=>r.visible=e.target.checked);
+document.getElementById('car').onchange=e=>{if(window.carg)window.carg.visible=e.target.checked};
+document.getElementById('pv').onchange=e=>{if(window.pvg)window.pvg.visible=e.target.checked};
 document.getElementById('lb').onchange=e=>labs.forEach(l=>l.visible=e.target.checked);
 const V={f:[0,5,32],a:[22,15,20],t:[0,38,.01]};
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{cam.position.set(...V[b.dataset.v]);ctl.target.set(0,b.dataset.v==='t'?0:2,0)});
