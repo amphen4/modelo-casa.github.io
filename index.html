@@ -93,7 +93,7 @@ const S=[0,1,2].map(()=>{const g=new THREE.Group();sc.add(g);return g});
 {const g=S[0],H=3.2;box(g,6.3,.2,8.8,-6.95,-.1,0,fl);
  wall(g,-10,-4.3,-10,4.3,H,[{p:6.4,w:3.8,y:0,h:3,g:1}],wood);
  wall(g,-9.9,4.2,-4,4.2,H,[{p:2.95,w:5.5,y:0,h:3,g:1}],wood);
- wall(g,-9.9,-4.2,-4,-4.2,H,[{p:1.5,w:.9,y:1.2,h:.9,g:1},{p:4.1,w:.9,y:1.5,h:.7,g:1}],wood);
+ wall(g,-9.9,-4.2,-4,-4.2,H,[{p:4.1,w:.9,y:1.5,h:.7,g:1}],wood);
  wall(g,-3.9,-4.3,-3.9,4.3,H,[{p:6,w:1,y:0,h:2.2}],wood);
  wall(g,-9.9,-1.4,-4,-1.4,3,[{p:1.5,w:.9,y:0,h:2.1},{p:4.1,w:.9,y:0,h:2.1}],white,0,.12);
  wall(g,-7.2,-4.2,-7.2,-1.4,3,[],white,0,.12);
@@ -126,11 +126,11 @@ function mtex(){const c=document.createElement('canvas');c.width=c.height=256;co
  // pilares: 4 filas a 2,5 m (N-S) x 2 (E-O, 4,3 m entre ejes)
  const rows=[-10.8,-13.3,-15.8,-18.3],pz=[zE+.15,zW-.15],yBb=x=>yAt(x)-.248/ct; // yBb = cara inferior de la viga C
  for(const xr of rows)for(const z of pz){
-  box(g,.3,.4,.3,xr,-.14,z,conc);                       // poyo H° 0,30 x 0,30 x 0,40 (15 cm enterrado)
-  box(g,.2,.012,.2,xr,.066,z,galv);                     // placa base
-  for(const a of[-1,1])for(const c of[-1,1])box(g,.02,.07,.02,xr+a*.075,.095,z+c*.075,galv); // pernos de anclaje
-  const h=yBb(xr)-.072;box(g,.1,h,.1,xr,.072+h/2,z,dk); // pilar cuadrado 100x100x2
-  cols.push({x0:xr-.15,x1:xr+.15,z0:z-.15,z1:z+.15,ya:0,yb:yBb(xr)})}
+  box(g,.3,.4,.3,xr,-.385,z,conc);                      // poyo H° 0,30 x 0,30 x 0,40, totalmente enterrado (tope a ras de suelo)
+  box(g,.2,.012,.2,xr,-.179,z,galv);                    // placa base
+  for(const a of[-1,1])for(const c of[-1,1])box(g,.02,.07,.02,xr+a*.075,-.15,z+c*.075,galv); // pernos de anclaje
+  const h=yBb(xr)+.173;box(g,.1,h,.1,xr,-.173+h/2,z,dk); // pilar cuadrado 100x100x2
+  cols.push({x0:xr-.1,x1:xr+.1,z0:z-.1,z1:z+.1,ya:0,yb:yBb(xr)})}
  // vigas C 150x50x3 (con labios de 15 mm), transversales, una sobre cada fila de pilares
  for(const xr of rows){const top=yAt(xr)-.098/ct,yc=top-.075,t=.003;
   box(R,t,.15,W,xr+.0235,yc,cz,dk);                                  // alma
